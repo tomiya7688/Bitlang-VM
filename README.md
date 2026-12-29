@@ -131,6 +131,37 @@ The Bitlang VM instruction/profile design is not considered complete until:
 - mapping/conformance tests prevent an instruction from being added to Core without required architecture coverage;
 - target translation does not depend on reconstructing Bitlang Low or higher-level language semantics.
 
+### Shared conformance corpus and profile boundary
+
+Assam owns the machine-readable conformance cases and their expected observable results. The Go VM and
+architecture translators are the intended consumers of that corpus; they must not maintain separate
+copies of instruction semantics or expected results. The corpus is available in the Assam repository
+under [`examples/conformance/cases`](https://github.com/tomiya7688/Assam/tree/main/examples/conformance/cases).
+
+Each case's declared profile is part of its input contract. Bitlang VM accepts Assam Core v1, so a
+case declared for Assam's `full` profile is not a Bitlang VM/Core input even when its individual
+instructions look simple. In particular, Assam's Issue #8 `JumpEqual`/`JumpNotEqual` regression
+cases, including `Je`/`Jne` aliases and register operands, are Full-profile cases; Assam's instruction
+registry does not expose those opcodes in Core v1. Passing those files directly to a Core executor
+would test the wrong interface.
+
+The Issue #8 control-flow behavior is covered at two distinct boundaries:
+
+- Assam's Full reference VM tests the Full-profile conditional jumps and their aliases, including
+  taken and untaken paths, forward and backward labels, immediate and register operands, and
+  observable memory side effects.
+- Bitlang VM/Core tests the lowered Core control flow. Core-profile cases must cover `brz` and
+  `brnz` on both taken and fallthrough paths, forward and backward targets, and an observable side
+  effect on the non-selected path. The Go VM and every Core translator must agree on each case's
+  halt/trap status and final observable memory.
+
+An end-to-end test may start from a Full or Bitlang source case, but it must identify the lowering
+step that produces a valid Core v1 program and execute that result against the Core corpus contract.
+It must not relabel a Full case as Core or ask a Core VM to reconstruct Full-level conditional-jump
+semantics. This profile split is required for the Bitlang Low → Assam Core → Go VM/native translation
+conformance work tracked by [Assam Issue #65](https://github.com/tomiya7688/Assam/issues/65). The Full
+reference regression remains tracked by [Assam Issue #8](https://github.com/tomiya7688/Assam/issues/8).
+
 
 ## Self-definition / self-hosted VM requirement
 
