@@ -151,16 +151,24 @@ The Issue #8 control-flow behavior is covered at two distinct boundaries:
   taken and untaken paths, forward and backward labels, immediate and register operands, and
   observable memory side effects.
 - Bitlang VM/Core tests the lowered Core control flow. Core-profile cases must cover `brz` and
-  `brnz` on both taken and fallthrough paths, forward and backward targets, and an observable side
-  effect on the non-selected path. The Go VM and every Core translator must agree on each case's
-  halt/trap status and final observable memory.
+  `brnz` on both taken and fallthrough paths, and forward and backward targets. Each case must put a
+  distinct memory marker on each path and assert that only the selected path's marker changes; the
+  unchanged marker on the non-selected path detects an incorrectly executed side effect. The Go VM
+  and every Core translator must agree on each case's halt/trap status and final observable memory.
 
 An end-to-end test may start from a Full or Bitlang source case, but it must identify the lowering
 step that produces a valid Core v1 program and execute that result against the Core corpus contract.
 It must not relabel a Full case as Core or ask a Core VM to reconstruct Full-level conditional-jump
-semantics. This profile split is required for the Bitlang Low → Assam Core → Go VM/native translation
-conformance work tracked by [Assam Issue #65](https://github.com/tomiya7688/Assam/issues/65). The Full
-reference regression remains tracked by [Assam Issue #8](https://github.com/tomiya7688/Assam/issues/8).
+semantics. The lowered program's observable result must also match the source case's expected result
+(halt/trap status and final memory), so the Core-side oracle cannot validate an incorrect lowering by
+itself. Each end-to-end fixture must define the common initial guest state, the complete guest-memory
+addresses or ranges to observe, and the termination point at which state is captured. It must also
+state how source halt/trap outcomes map to Core halt/trap outcomes; any memory projection needed by
+lowering must be explicit in the fixture. Source and Core executions use the same declared inputs,
+and expected results must not be derived from the lowered output. This profile split is required for
+the Bitlang Low → Assam Core → Go VM/native translation conformance work tracked by [Assam Issue
+#65](https://github.com/tomiya7688/Assam/issues/65). The Full reference regression remains tracked by
+[Assam Issue #8](https://github.com/tomiya7688/Assam/issues/8).
 
 
 ## Self-definition / self-hosted VM requirement
