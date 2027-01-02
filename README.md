@@ -1,5 +1,9 @@
 # Bitlang VM
 
+[日本語版（正本）](README.ja.md) | [English](README.md)
+
+This file is the English translation of the canonical Japanese README in [README.ja.md](README.ja.md). Keep both entry points aligned when their shared design or status changes.
+
 Bitlang VM is the Go implementation of the Bitlang virtual machine.
 
 ## Position in the Bitlang toolchain
@@ -54,7 +58,6 @@ The architecture translators must be driven primarily by **JSON mapping tables**
 A Core instruction does not need to map to exactly one native instruction. One Core operation may expand to multiple target instructions. However, the mapping must remain mechanical and explicit.
 
 Target-specific code should be limited to genuinely target-specific encoding, register/calling-convention adaptation, relocation, and other unavoidable backend mechanics. Semantic meaning must not be hidden inside large hand-written per-architecture lowering branches when the operation can instead be expressed as a combination of simpler Core instructions.
-
 
 ## Future bytecode translation targets
 
@@ -170,7 +173,6 @@ the Bitlang Low → Assam Core → Go VM/native translation conformance work tra
 #65](https://github.com/tomiya7688/Assam/issues/65). The Full reference regression remains tracked by
 [Assam Issue #8](https://github.com/tomiya7688/Assam/issues/8).
 
-
 ## Self-definition / self-hosted VM requirement
 
 Bitlang VM must eventually be expressible by Bitlang VM Assembly itself.
@@ -237,3 +239,23 @@ The self-hosted VM milestone is reached when:
 ## Current status
 
 Initial architecture and Assam Core compatibility are being specified before the execution engine is expanded.
+
+## Assam Core input contract
+
+Bitlang VM accepts Assam Core v1, not the Full profile. The Core profile is still Draft. Treat the explicit profile marker and version as part of validation; successful parsing of legacy markerless JSON does not establish that an input is Core. Do not infer the still-open integer, signedness, VM target memory, pointer-width, alignment, record-layout, or calling-convention rules from this README.
+
+- [Assam Core specification](https://github.com/tomiya7688/Assam/blob/main/doc/jp/assam-core.md)
+- [Assam instruction registry](https://github.com/tomiya7688/Assam/blob/main/assam/data/instruction_registry.json)
+- [Assam Core profile schema](https://github.com/tomiya7688/Assam/blob/main/assam/data/assam-core-profile-v1.schema.json)
+
+Assam owns the shared conformance cases and expected results. The Go VM and architecture translators consume that corpus rather than carrying separate copies of instruction semantics or oracles. A Full-profile case must not be relabelled as Core because its operations look simple. End-to-end fixtures must declare common guest inputs, observed memory, termination point, and source-to-Core halt/trap mapping; expected results must not be inferred from lowered output. See [Assam #8](https://github.com/tomiya7688/Assam/issues/8) for Full reference regressions and [Assam #65](https://github.com/tomiya7688/Assam/issues/65) for Low-to-Core/VM/native conformance.
+
+## Current implementation and verification status
+
+At the starting base commit `b522ad3c0182bf9ab9b01b547dbe8c7da81d9cd9`, this repository has no Go module, VM executable, or native translator. Its GitHub Actions workflow checks documentation data (Markdown and JSON); that does not establish VM build, Core execution, ABI fixtures, translation, or target execution. Check the current state of [#1](https://github.com/tomiya7688/Bitlang-VM/issues/1), [#2](https://github.com/tomiya7688/Bitlang-VM/issues/2), [#3](https://github.com/tomiya7688/Bitlang-VM/issues/3), [#5](https://github.com/tomiya7688/Bitlang-VM/issues/5), [#6](https://github.com/tomiya7688/Bitlang-VM/issues/6), [#10](https://github.com/tomiya7688/Bitlang-VM/issues/10), and Assam #65 for later implementation and execution evidence.
+
+Separate these acceptance stages: input/profile and structure checks; reference execution; translation through x64/ARM64/RISC-V mappings; and running the unchanged guest corpus on each target through hardware or a supported emulator. A successful translator input/build is not target execution. Native acceptance requires the same canonical VM implementation to pass through each required pipeline without source-level VM rewrites and then run unchanged guest programs whose observable results agree with the Go reference VM.
+
+## Documentation formatting and checks
+
+Install the pinned development tool with `npm ci`. Format the README files and project formatting inputs with `npm run format`; verify them without rewriting files with `npm run format:check`. The GitHub Actions workflow runs the same check. `python tools/check_links.py README.md README.ja.md` checks local links; the workflow separately checks Markdown/JSON UTF-8, NUL bytes, and JSON syntax.

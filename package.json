@@ -1,0 +1,11 @@
+{
+  "name": "bitlang-vm-docs",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write README.md README.ja.md package.json package-lock.json .prettierrc.json .github/workflows/ci.yml",
+    "format:check": "prettier --check README.md README.ja.md package.json package-lock.json .prettierrc.json .github/workflows/ci.yml"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
